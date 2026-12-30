@@ -1,0 +1,51 @@
+# Render Blueprint: creates the API and the website together, both on free plans.
+# The database is MongoDB Atlas, because Render has no free MongoDB.
+# Values marked "sync: false" are secrets. Render asks for them once; never write them here.
+services:
+  - type: web
+    name: codebloom-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: Backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: SECRET
+        generateValue: true
+      - key: MONGO_URI
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: YOUTUBE_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        fromService:
+          name: codebloom-web
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+
+  - type: web
+    name: codebloom-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VITE_API_URL
+        fromService:
+          name: codebloom-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+    routes:
+      # Lets pages such as /studio survive a refresh.
+      - type: rewrite
+        source: /*
+        destination: /index.html

@@ -1,0 +1,235 @@
+{
+  "id": null,
+  "topic": "JavaScript closures",
+  "difficulty": "intermediate",
+  "title": "Mastering JavaScript Closures",
+  "guide": {
+    "title": "Mastering JavaScript Closures",
+    "overview": "A closure is the combination of a function bundled together with references to its lexical environment. Understanding closures allows you to maintain state in asynchronous code and implement data privacy in JavaScript. They are foundational for advanced design patterns like module loaders and currying.",
+    "objectives": [
+      "Explain how lexical scoping and variable environment records form closures",
+      "Implement private state using closure patterns",
+      "Identify memory leakage risks associated with retained references",
+      "Apply closures effectively in factory functions and event handlers"
+    ],
+    "sections": [
+      {
+        "heading": "Lexical Scope and Variable Environment",
+        "paragraphs": [
+          "JavaScript uses lexical scoping, meaning a function's scope is determined by where the function is defined in the source code, not where it is called. When a function is created, it maintains a hidden internal reference known as [[Environment]] that points to its outer lexical scope.",
+          "This mechanism allows inner functions to access variables declared in outer functions even after the outer function has finished executing and returned from the call stack."
+        ],
+        "points": [
+          "Lexical scope is static and determined at compile time.",
+          "Inner functions carry their scope chain with them."
+        ],
+        "code": null,
+        "keyIdea": "Lexical scoping ensures that inner functions retain access to their outer variable environment long after the outer function execution context is gone."
+      },
+      {
+        "heading": "Anatomy of a Closure",
+        "paragraphs": [
+          "A closure is formed automatically whenever a function references a variable from an outer scope that is not a global variable. The JavaScript engine allocates these captured variables on the heap rather than the stack so they survive beyond the lifetime of the outer function execution.",
+          "Because multiple functions can share the same outer lexical environment, they can operate on and share the same enclosed state safely."
+        ],
+        "points": [],
+        "code": {
+          "language": "javascript",
+          "source": "function makeCounter() {\n  let count = 0;\n  return function() {\n    return ++count;\n  };\n}\nconst counter = makeCounter();\nconsole.log(counter()); // 1\nconsole.log(counter()); // 2",
+          "caption": "A basic closure retaining access to the count variable."
+        },
+        "keyIdea": "Closures bridge the gap between function execution contexts by preserving heap-allocated references to outer variables."
+      },
+      {
+        "heading": "Common Pitfalls in Loops",
+        "paragraphs": [
+          "A classic issue arises when creating closures inside loops using loop variables declared with var. Because var is function-scoped rather than block-scoped, all closures share the exact same variable reference, resulting in unexpected final values.",
+          "Using block-scoped variables via let or const resolves this by creating a fresh binding for each iteration of the loop, ensuring each closure captures its intended specific value."
+        ],
+        "points": [],
+        "code": {
+          "language": "javascript",
+          "source": "for (let i = 0; i < 3; i++) {\n  setTimeout(function() {\n    console.log(i);\n  }, 100);\n}",
+          "caption": "Using let inside a loop to bind a unique scope per iteration."
+        },
+        "keyIdea": "Block-scoped variables prevent shared reference bugs when generating closures inside iterative loops."
+      }
+    ],
+    "terminology": [
+      {
+        "term": "Closure",
+        "definition": "A function bundled with references to its lexical environment."
+      },
+      {
+        "term": "Lexical Scope",
+        "definition": "Scope determined by physical placement of variables and blocks in source code."
+      },
+      {
+        "term": "Heap Allocation",
+        "definition": "Memory assignment strategy used to persist captured variables beyond function execution."
+      },
+      {
+        "term": "Encapsulation",
+        "definition": "Restricting direct access to object state and exposing it only through defined interfaces."
+      },
+      {
+        "term": "Garbage Collection",
+        "definition": "Automatic process of freeing up memory by destroying unreachable objects."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Creating closures inside a loop using var and expecting unique index values.",
+        "fix": "Declare the loop counter variable using let to create a new lexical binding per iteration."
+      },
+      {
+        "mistake": "Assuming closures create a static copy of captured variables rather than live references.",
+        "fix": "Remember that closures capture variables by reference, meaning modifications to the variable are reflected inside the closure."
+      },
+      {
+        "mistake": "Unintentionally retaining heavy DOM elements or data structures via lingering event listener closures.",
+        "fix": "Remove event listeners or nullify references when components unmount or are no longer needed."
+      }
+    ],
+    "applications": [
+      "Implementing private state and data hiding in factory functions",
+      "Creating partial application and curried functions in functional programming",
+      "Managing state persistence inside asynchronous callbacks and timers",
+      "Building module patterns to organize code without polluting the global namespace"
+    ],
+    "practice": [
+      {
+        "task": "Write a function createMultiplier(factor) that returns a new function multiplying its input by factor using a closure.",
+        "hint": "Return an anonymous function that accepts a number parameter and multiplies it by the outer parameter."
+      },
+      {
+        "task": "Create a function createIdGenerator() that returns a function returning an incrementing integer starting from one on each call.",
+        "hint": "Initialize a counter variable in the outer function scope and increment it inside the returned inner function."
+      }
+    ]
+  },
+  "revision": {
+    "summary": "A closure is the combination of a function bundled together with references to its surrounding state, known as its lexical environment. It allows an inner function to access an outer function's scope even after the outer function has finished executing.",
+    "essentials": [
+      "Closures are created automatically every time a function is created at function creation time.",
+      "Functions retain access to their scope chain, preserving variables declared via `let`, `const`, or `var` in parent scopes.",
+      "The scope chain is maintained via the internal `[[Environment]]` property of the function object.",
+      "Closures enable data encapsulation and private state emulation without requiring ES6 class private fields.",
+      "Unintended retention of outer variables by closures can prevent garbage collection, leading to memory leaks."
+    ],
+    "cheatSheet": [
+      {
+        "label": "Lexical Scope",
+        "detail": "The static scope structure determined by where functions and variables are physically declared in code."
+      },
+      {
+        "label": "Outer Environment Reference",
+        "detail": "The link stored in an Execution Context pointing to the outer lexical environment."
+      },
+      {
+        "label": "Private State Pattern",
+        "detail": "Returning inner functions that manipulate enclosed variables while keeping those variables inaccessible outside."
+      },
+      {
+        "label": "Factory Functions",
+        "detail": "Functions that construct and return customized functions configured by outer scope arguments."
+      },
+      {
+        "label": "Stale Closures",
+        "detail": "An issue in frameworks like React where a closure captures outdated state or prop values across renders."
+      }
+    ],
+    "code": {
+      "language": "javascript",
+      "source": "function createCounter(initialValue = 0) {\n  let count = initialValue;\n  return {\n    increment() {\n      count += 1;\n      return count;\n    },\n    getValue() {\n      return count;\n    }\n  };\n}\n\nconst counter = createCounter(10);\nconsole.log(counter.increment()); // 11\nconsole.log(counter.getValue());  // 11",
+      "caption": "Encapsulating private counter state using closure"
+    },
+    "checklist": [
+      "I can explain how the engine uses the `[[Environment]]` slot to retain lexical scopes.",
+      "I can implement private variables using closure patterns without class syntax.",
+      "I can identify and fix loop variable closure issues caused by `var` vs `let`.",
+      "I can recognize memory leak risks when closures accidentally capture large objects.",
+      "I can debug stale closure issues in asynchronous callbacks or UI framework hooks."
+    ],
+    "bonusTip": "To avoid memory leaks in long-lived applications, nullify references to returned inner functions once their preserved scope state is no longer needed."
+  },
+  "quiz": {
+    "questions": [
+      {
+        "concept": "Basic closure definition",
+        "question": "What primary mechanism enables a closure in JavaScript?",
+        "code": null,
+        "options": [
+          "An object dynamic binding method that explicitly binds the `this` keyword to the parent environment",
+          "A function automatically copying all global variables into its local execution context upon invocation",
+          "A background garbage collection process that prevents variables from being deleted if they have plain text references",
+          "A function retaining access to variables from its parent lexical scope after the parent function has executed"
+        ],
+        "correctAnswer": 3,
+        "explanation": "A closure is formed when an inner function maintains a reference to its lexical environment, allowing it to access outer scope variables even after the outer function has returned."
+      },
+      {
+        "concept": "Variable mutation across invocations",
+        "question": "What is the logged output when `counter` is invoked twice?",
+        "code": {
+          "language": "javascript",
+          "source": "function createCounter() {\n  let count = 0;\n  return function() {\n    count += 1;\n    return count;\n  };\n}\n\nconst counter = createCounter();\ncounter();\nconsole.log(counter());",
+          "caption": "A simple counter function returning an inner closure."
+        },
+        "options": [
+          "2",
+          "undefined",
+          "1",
+          "NaN"
+        ],
+        "correctAnswer": 0,
+        "explanation": "The inner function retains a reference to the outer `count` variable. The first call increments `count` to 1, and the second call increments it to 2 and returns it."
+      },
+      {
+        "concept": "Looping with var versus let",
+        "question": "What does the following code print to the console?",
+        "code": {
+          "language": "javascript",
+          "source": "for (var i = 0; i < 3; i++) {\n  setTimeout(function() {\n    console.log(i);\n  }, 100);\n}",
+          "caption": "Asynchronous timer inside a var-declared loop."
+        },
+        "options": [
+          "0 three times",
+          "undefined three times",
+          "0, 1, and 2 sequentially",
+          "3 three times"
+        ],
+        "correctAnswer": 3,
+        "explanation": "Because `var` is function-scoped rather than block-scoped, all three callbacks close over the exact same `i` variable instance. By the time the callbacks execute, the loop has completed and `i` equals 3."
+      },
+      {
+        "concept": "Data privacy and encapsulation",
+        "question": "Why are closures often used to implement private variables in JavaScript modules?",
+        "code": null,
+        "options": [
+          "Variables stored in closures are automatically encrypted in memory by the JavaScript engine",
+          "Functions returned by closures execute in a separate thread, isolating their memory",
+          "Closures prevent the browser DevTools from inspecting any variable values assigned inside them",
+          "Variables inside the outer function scope cannot be directly accessed or modified from the outside except through exposed closure functions"
+        ],
+        "correctAnswer": 3,
+        "explanation": "Closures enforce encapsulation because outer function variables are not accessible via standard object property lookups; they can only be manipulated by functions defined within that same lexical scope."
+      },
+      {
+        "concept": "Memory management and garbage collection",
+        "question": "What potential memory performance issue can arise from improper use of closures?",
+        "code": null,
+        "options": [
+          "CPU bottlenecking caused by re-parsing the inner function source code on every invocation",
+          "Call stack overflow errors resulting from closures duplicating their outer scope frame on every call",
+          "Automatic deletion of active variables due to aggressive garbage collection of parent scopes",
+          "Memory leaks caused by outer variables remaining referenced in memory as long as the closure function itself is reachable"
+        ],
+        "correctAnswer": 3,
+        "explanation": "JavaScript garbage collection cannot reclaim variables in an outer scope if an active closure still holds a reference to them, which can lead to unintended memory retention if large objects are accidentally referenced."
+      }
+    ]
+  },
+  "videos": null,
+  "attempts": []
+}

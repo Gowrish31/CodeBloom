@@ -1,0 +1,117 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply bg-white text-ink antialiased;
+    scroll-padding-top: 6rem;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply font-sans text-base leading-relaxed;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display font-semibold leading-tight tracking-tight;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-petal-deep;
+  }
+  .on-dark :focus-visible {
+    @apply outline-pollen;
+  }
+  ::selection {
+    @apply bg-petal-pale text-ink;
+  }
+}
+
+@layer components {
+  .page {
+    @apply mx-auto w-full max-w-page px-5 sm:px-8;
+  }
+
+  .btn {
+    @apply inline-flex min-h-[2.75rem] items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-medium
+      transition duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-stem text-white hover:bg-stem-dark;
+  }
+  .btn-secondary {
+    @apply border border-line bg-white text-ink hover:border-stem hover:text-stem;
+  }
+  .btn-bloom {
+    @apply bg-petal text-leaf-deep hover:bg-[#ff95b1];
+  }
+  .btn-ghost {
+    @apply px-3 text-soft hover:bg-mist hover:text-ink;
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-line bg-white px-4 py-3 text-base text-ink transition-colors
+      placeholder:text-[#6b7f76] hover:border-[#a9beb3] focus:border-stem focus:outline-none focus:ring-2 focus:ring-stem/25;
+  }
+  .input[aria-invalid='true'] {
+    @apply border-petal-deep focus:ring-petal-deep/25;
+  }
+
+  .link {
+    @apply font-medium text-stem underline decoration-stem/30 underline-offset-4 transition-colors hover:decoration-stem;
+  }
+}
+
+/* The waiting bloom opens one petal after another. */
+@keyframes petal-open {
+  0%, 100% { transform: scale(0.55); opacity: 0.35; }
+  45%, 70% { transform: scale(1); opacity: 1; }
+}
+.petal-waiting {
+  animation: petal-open 3s ease-in-out infinite;
+  transform-origin: 0 0;
+}
+
+/* Hero petals grow in once, then ease between their two sizes. */
+@keyframes petal-grow {
+  from { transform: scale(0.15); opacity: 0; }
+}
+.petal-grow {
+  transform: scale(var(--petal-scale));
+  transform-origin: 0 0;
+  transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+  animation: petal-grow 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards;
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+}
+.petal-label {
+  animation: appear 0.4s ease-out 0.7s backwards;
+}
+
+@keyframes skeleton {
+  50% { opacity: 0.45; }
+}
+.skeleton {
+  @apply rounded bg-line;
+  animation: skeleton 1.6s ease-in-out infinite;
+}
+
+/* Code colours, on the deep leaf background. */
+.hljs-comment, .hljs-quote { color: #8fb3a4; font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-tag, .hljs-name { color: #ff9db7; }
+.hljs-string, .hljs-regexp, .hljs-attr-value, .hljs-addition { color: #ffd982; }
+.hljs-number, .hljs-literal, .hljs-symbol, .hljs-bullet { color: #ffb48a; }
+.hljs-title, .hljs-section, .hljs-selector-class, .hljs-selector-id { color: #9fe3c5; }
+.hljs-built_in, .hljs-type, .hljs-attr, .hljs-attribute, .hljs-property { color: #a9d8f5; }
+.hljs-meta { color: #c3d6cd; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .petal-waiting { animation: none; }
+}
